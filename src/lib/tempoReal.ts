@@ -27,7 +27,7 @@ export function useTempoReal(
 
   useEffect(() => {
     if (!entrada) return;
-    const socket: Socket = io(SERVIDOR || undefined, { path: '/socket.io', transports: ['websocket', 'polling'] });
+    const socket: Socket = io(SERVIDOR ? new URL(SERVIDOR).origin : undefined, { path: `${SERVIDOR ? new URL(SERVIDOR).pathname.replace(/\/+$/, '') : ''}/socket.io`, transports: ['websocket', 'polling'] });
     const entrar = () => {
       socket.emit(entrada.evento, entrada.dados, (resposta: { ok: boolean; erro?: string }) => {
         refs.current.aoEntrar?.(resposta ?? { ok: false });

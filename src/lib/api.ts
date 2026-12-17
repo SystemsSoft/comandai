@@ -1,8 +1,9 @@
 // Cliente HTTP do backend (FastAPI em /api). Erros chegam como {"erro": "mensagem"}.
 
-/** Onde está o backend. O Komandaí usa o mesmo servidor do Cardápio Online; para testar com um backend
- *  local, crie `.env.local` com `VITE_API_URL=http://localhost:3333` (ou vazio, para usar o proxy do Vite). */
-export const SERVIDOR = (import.meta.env.VITE_API_URL ?? 'https://cardapioonline.online').replace(/\/+$/, '');
+/** Onde está o backend. O Komandaí usa a instância Europa (banco próprio, separado do Brasil), servida
+ *  em /eu no servidor do Cardápio Online. Para testar com um backend local, crie `.env.local` com
+ *  `VITE_API_URL=http://localhost:3333` (ou vazio, para usar o proxy do Vite). */
+export const SERVIDOR = (import.meta.env.VITE_API_URL ?? 'https://cardapioonline.online/eu').replace(/\/+$/, '');
 
 /** Caminho do servidor (ex.: "/uploads/1/x.webp") → endereço completo no backend. */
 export function noServidor(caminho: string): string {

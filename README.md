@@ -6,7 +6,7 @@ faturação fica no programa certificado pela AT que o restaurante já usa).
 
 React 18 + Vite + TypeScript + Tailwind CSS, com Socket.IO para o tempo real.
 
-Usa o **mesmo backend** do Cardápio Online (FastAPI, em Python). Os restaurantes registados por este front
+Usa o **mesmo código de backend** do Cardápio Online (FastAPI, em Python), numa instância própria (`/eu`, serviço `cardapio-eu`, banco `/opt/cardapio/data-eu/komandai.db`). Os restaurantes registados por este front
 ficam com `pais = 'PT'` no servidor, o que define formas de pagamento (MB WAY, Multibanco…), telemóvel de
 9 dígitos e o preço da subscrição no Stripe em EUR (`STRIPE_PRICE_ID_EUR`).
 
@@ -19,8 +19,8 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-Por omissão o front fala com o servidor em produção, **https://cardapioonline.online** (API, tempo real e
-fotos). Para testar com um backend local, crie `.env.local` com `VITE_API_URL=http://localhost:3333`.
+Por omissão o front fala com a instância Europa em produção, **https://cardapioonline.online/eu** (API,
+tempo real e fotos), que tem banco de dados próprio, separado dos restaurantes do Brasil. Para testar com um backend local, crie `.env.local` com `VITE_API_URL=http://localhost:3333`.
 Cuidado: com o servidor de produção, os registos e pedidos feitos em testes são reais.
 
 ```bash
