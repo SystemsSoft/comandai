@@ -53,7 +53,7 @@ export interface Restaurante {
   nome: string;
   endereco: string;
   telefone: string;
-  email: string;
+  email: string | null; // o registo do Komandaí não pede e-mail
   assinatura: Assinatura;
   contrato: SituacaoContrato;
   marca: Marca;

@@ -24,7 +24,7 @@ export function Logo({ className, claro }: { className?: string; claro?: boolean
     <div className={cx('flex items-center gap-2', className)}>
       <img src="/favicon.svg?v=3" alt="" className="h-8 w-8" />
       <span className={cx('text-lg font-extrabold tracking-tight', claro ? 'text-white' : 'text-stone-900')}>
-        Comanda<span className="text-marca">í</span>
+        Komanda<span className="text-marca">í</span>
       </span>
     </div>
   );

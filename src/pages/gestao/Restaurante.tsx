@@ -19,7 +19,7 @@ export default function Restaurante() {
 
   return (
     <>
-      <Titulo titulo="Dados e subscrição" subtitulo={`Utilizador de acesso: @${restaurante.usuario} · ${restaurante.email}`} />
+      <Titulo titulo="Dados e subscrição" subtitulo={`Utilizador de acesso: @${restaurante.usuario}${restaurante.email ? ` · ${restaurante.email}` : ''}`} />
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">
           <section className="cartao space-y-4 p-5">
@@ -52,7 +52,7 @@ export default function Restaurante() {
             >
               Guardar
             </Botao>
-            <p className="text-xs text-stone-500">Para mudar o e-mail ou o utilizador de acesso, fale com o apoio.</p>
+            <p className="text-xs text-stone-500">Para mudar o utilizador de acesso, fale com o apoio.</p>
           </section>
 
           <ComissaoGarcom />
@@ -256,7 +256,7 @@ function Assinatura() {
             <li>Pagamento seguro pelo Stripe (cartão de crédito). Cancele quando quiser.</li>
           </ul>
           {!info.disponivel ? (
-            <Aviso tipo="alerta">A cobrança online ainda não foi configurada. Fale com o apoio do Comandaí.</Aviso>
+            <Aviso tipo="alerta">A cobrança online ainda não foi configurada. Fale com o apoio do Komandaí.</Aviso>
           ) : (
             <div className="flex flex-wrap gap-2">
               {['teste', 'cancelada'].includes(a.tipo) && (

@@ -1,4 +1,4 @@
-# Comandaí — Front
+# Komandaí — Front
 
 Versão para Portugal do Cardápio Online: menu na mesa por QR Code, app do empregado de mesa, cozinha em
 tempo real, entregas, caixa, stock e gestão do restaurante. Em euro e pt-PT, **sem parte fiscal** (a

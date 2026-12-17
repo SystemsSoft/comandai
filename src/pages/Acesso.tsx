@@ -95,7 +95,7 @@ export function Login() {
           Entrar
         </Botao>
         <p className="text-center text-xs text-stone-500">
-          Esqueceu-se da palavra-passe? Contacte o apoio do Comandaí.
+          Esqueceu-se da palavra-passe? Contacte o apoio do Komandaí.
         </p>
       </form>
     </Moldura>
@@ -105,7 +105,7 @@ export function Login() {
 type Disponibilidade = { usuario: string; disponivel: boolean; motivo: string | null; sugestao: string | null };
 
 export function Cadastro() {
-  const [f, setF] = useState({ nome: '', endereco: '', telefone: '', email: '', usuario: '', senha: '', confirmar: '' });
+  const [f, setF] = useState({ nome: '', endereco: '', telefone: '', usuario: '', senha: '', confirmar: '' });
   const [disp, setDisp] = useState<Disponibilidade | null>(null);
   const [checando, setChecando] = useState(false);
   const [usuarioEditado, setUsuarioEditado] = useState(false);
@@ -187,14 +187,9 @@ export function Cadastro() {
         <Campo rotulo="Morada">
           <Entrada value={f.endereco} onChange={(e) => mudar('endereco', e.target.value)} required maxLength={200} placeholder="Rua, número, código postal, localidade" />
         </Campo>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Campo rotulo="Telefone">
-            <Entrada value={f.telefone} onChange={(e) => mudar('telefone', telefone(e.target.value))} required inputMode="tel" placeholder="912 345 678" />
-          </Campo>
-          <Campo rotulo="E-mail">
-            <Entrada type="email" value={f.email} onChange={(e) => mudar('email', e.target.value)} required autoComplete="email" />
-          </Campo>
-        </div>
+        <Campo rotulo="Telefone">
+          <Entrada value={f.telefone} onChange={(e) => mudar('telefone', telefone(e.target.value))} required inputMode="tel" placeholder="912 345 678" />
+        </Campo>
         <Campo
           rotulo="Utilizador para entrar"
           erro={disp && !disp.disponivel ? disp.motivo : undefined}

@@ -66,7 +66,7 @@ const GRUPOS: { icone: LucideIcon; titulo: string; sub: string; itens: Recurso[]
       { icone: Boxes, titulo: 'Stock automático', texto: 'Desconta a cada pedido; o artigo esgotado sai do menu sozinho.' },
       { icone: Sparkles, titulo: 'Menu por fotografia', texto: 'Fotografe o menu impresso e a inteligência artificial cria os artigos para rever.' },
       { icone: Palette, titulo: 'Com a sua marca', texto: 'Logótipo, cores e capa no menu, e QR Codes das mesas prontos a imprimir.' },
-      { icone: ShieldCheck, titulo: 'Funciona com a sua faturação', texto: 'O Comandaí trata dos pedidos; as faturas continuam no seu programa certificado pela AT.' },
+      { icone: ShieldCheck, titulo: 'Funciona com a sua faturação', texto: 'O Komandaí trata dos pedidos; as faturas continuam no seu programa certificado pela AT.' },
     ],
   },
 ];
@@ -119,7 +119,7 @@ function TelasDoSistema() {
               <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
               <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
               <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-              <span className="mx-auto hidden rounded-md bg-white px-10 py-1 text-xs text-stone-400 ring-1 ring-stone-200 sm:block">comandai.pt/gestao</span>
+              <span className="mx-auto hidden rounded-md bg-white px-10 py-1 text-xs text-stone-400 ring-1 ring-stone-200 sm:block">komandai.pt/gestao</span>
             </div>
             <img key={tela.img} src={`/landing/${tela.img}.webp`} alt={tela.titulo} loading="lazy" className="block h-auto w-full animate-[aparecer_.35s_ease-out]" />
           </div>
@@ -262,7 +262,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer className="border-t border-stone-100 pb-10 pt-8 text-center text-sm text-stone-500">© {new Date().getFullYear()} Comandaí</footer>
+      <footer className="border-t border-stone-100 pb-10 pt-8 text-center text-sm text-stone-500">© {new Date().getFullYear()} Komandaí</footer>
     </div>
   );
 }

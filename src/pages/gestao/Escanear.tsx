@@ -93,7 +93,7 @@ export default function Escanear() {
 
       {sit && !sit.disponivel ? (
         <Aviso tipo="alerta" titulo="Leitura por foto indisponível">
-          Este recurso ainda não foi configurado no servidor. Fale com o apoio do Comandaí.
+          Este recurso ainda não foi configurado no servidor. Fale com o apoio do Komandaí.
         </Aviso>
       ) : (
         <div className="cartao mb-5 flex flex-col items-center gap-4 border-2 border-dashed border-marca/30 bg-marca-clara/40 p-8 text-center">

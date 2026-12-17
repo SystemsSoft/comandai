@@ -69,7 +69,7 @@ export default function QrCodes() {
           }
         />
         <div className="cartao mb-5 space-y-3 p-4">
-          <Campo rotulo="Endereço do site nos QR Codes" dica="Use o domínio público (ex.: https://comandai.pt) antes de imprimir.">
+          <Campo rotulo="Endereço do site nos QR Codes" dica="Use o domínio público (ex.: https://komandai.pt) antes de imprimir.">
             <Entrada value={base} onChange={(e) => setBase(e.target.value)} />
           </Campo>
           {ips && ips.ips.length > 0 && (

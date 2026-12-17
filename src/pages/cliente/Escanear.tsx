@@ -21,7 +21,7 @@ export default function EscanearMesa() {
       else window.location.href = url.href;
       return true;
     } catch {
-      setErro('Esse QR Code não é de uma mesa do Comandaí.');
+      setErro('Esse QR Code não é de uma mesa do Komandaí.');
       return false;
     }
   };
