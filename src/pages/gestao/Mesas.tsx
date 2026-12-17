@@ -1,0 +1,254 @@
+import { BellRing, Clock, LayoutDashboard, Receipt } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAgora } from '../../components/comuns';
+import { JanelaFechamento, avisoDoFechamento, type DadosFechamento } from '../../components/FechamentoConta';
+import { Abas, Aviso, Botao, Carregando, Janela, Selo, Titulo, Vazio, cx, useAvisos } from '../../components/ui';
+import { gestao, mensagemDe } from '../../lib/api';
+import { dataHora, plural, reais, tempoDesde } from '../../lib/formato';
+import type { MesaGestao, Sessao } from '../../lib/tipos';
+import { CartaoPedido } from './compartilhado';
+import { useGestao } from './contexto';
+
+type Filtro = 'todas' | 'ocupadas' | 'alertas' | 'livres';
+
+function situacao(m: MesaGestao) {
+  const s = m.sessao;
+  if (!s) return { tipo: 'livre' as const, rotulo: 'Livre' };
+  if (s.garcomChamadoEm) return { tipo: 'chamando' as const, rotulo: 'A chamar' };
+  if (s.status === 'fechamento_solicitado') return { tipo: 'conta' as const, rotulo: 'Pediu a conta' };
+  if (s.pedidos.some((p) => p.status === 'pronto')) return { tipo: 'pronto' as const, rotulo: 'Pedido pronto' };
+  return { tipo: 'ocupada' as const, rotulo: 'Ocupada' };
+}
+
+const ESTILO = {
+  livre: 'border-dashed border-stone-300 bg-white/60 text-stone-400',
+  ocupada: 'border-stone-200 bg-white',
+  pronto: 'border-emerald-300 bg-emerald-50',
+  conta: 'border-sky-300 bg-sky-50',
+  chamando: 'border-marca bg-marca-clara animate-pulsar',
+};
+
+export default function Mesas() {
+  const { estado } = useGestao();
+  const agora = useAgora();
+  const [filtro, setFiltro] = useState<Filtro>('todas');
+  const [aberta, setAberta] = useState<number | null>(null);
+
+  if (!estado) return <Carregando />;
+
+  const mesas = estado.mesas;
+  const ocupadas = mesas.filter((m) => m.sessao);
+  const alertas = mesas.filter((m) => ['chamando', 'conta'].includes(situacao(m).tipo));
+  const lista = { todas: mesas, ocupadas, alertas, livres: mesas.filter((m) => !m.sessao) }[filtro];
+  const mesaAberta = mesas.find((m) => m.numero === aberta) ?? null;
+  const emAberto = ocupadas.reduce((s, m) => s + (m.sessao?.total ?? 0), 0);
+  const r = estado.resumoDoDia;
+
+  return (
+    <>
+      <Titulo titulo="Mesas" subtitulo={`${ocupadas.length} de ${mesas.length} ocupadas`} />
+
+      {!r.aberto && (
+        <Aviso
+          tipo="alerta"
+          className="mb-4"
+          titulo="O caixa está fechado"
+          acao={
+            <Link to="../dashboard">
+              <Botao icone={<LayoutDashboard className="h-4 w-4" />}>Abrir caixa no Dashboard</Botao>
+            </Link>
+          }
+        >
+          {r.ultimoFechamentoEm ? `Fechado em ${dataHora(r.ultimoFechamentoEm)}. ` : ''}Abra o caixa no Dashboard para começar um novo período — sem ele não é possível fechar a conta das mesas.
+        </Aviso>
+      )}
+
+      <div className="mb-6 grid gap-3 sm:grid-cols-2">
+        <Resumo
+          rotulo="Vendido no período"
+          valor={r.aberto ? reais(r.faturamentoSubtotal) : '—'}
+          detalhe={r.aberto ? `${plural(r.mesasFechadas, 'mesa fechada', 'mesas fechadas')} · desde ${dataHora(r.abertoEm)}` : 'Caixa fechado'}
+        />
+        <Resumo rotulo="Em aberto nas mesas" valor={reais(emAberto)} detalhe={plural(ocupadas.length, 'mesa ocupada', 'mesas ocupadas')} />
+      </div>
+
+      <Abas<Filtro>
+        className="mb-4"
+        atual={filtro}
+        aoMudar={setFiltro}
+        abas={[
+          { valor: 'todas', rotulo: 'Todas', contador: mesas.length },
+          { valor: 'ocupadas', rotulo: 'Ocupadas', contador: ocupadas.length },
+          { valor: 'alertas', rotulo: 'Precisam de atenção', contador: alertas.length },
+          { valor: 'livres', rotulo: 'Livres' },
+        ]}
+      />
+
+      {!mesas.length ? (
+        <Vazio titulo="Nenhuma mesa registada">
+          Crie mesas em <Link to="../qrcodes" className="font-semibold text-marca">QR Codes</Link>.
+        </Vazio>
+      ) : !lista.length ? (
+        <Vazio titulo="Nenhuma mesa aqui" />
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+          {lista.map((m) => {
+            const st = situacao(m);
+            const s = m.sessao;
+            const itens = s?.pedidos.filter((p) => p.status !== 'cancelado').reduce((n, p) => n + p.itens.reduce((a, i) => a + i.quantidade, 0), 0) ?? 0;
+            return (
+              <button
+                key={m.numero}
+                type="button"
+                onClick={() => setAberta(m.numero)}
+                className={cx('flex min-h-[120px] flex-col rounded-2xl border-2 p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-cartao', ESTILO[st.tipo])}
+              >
+                <div className="flex items-start justify-between gap-1">
+                  <span className={cx('text-2xl font-extrabold', !s && 'text-stone-400')}>{m.numero}</span>
+                  {st.tipo === 'chamando' && <BellRing className="h-5 w-5 text-marca" />}
+                  {st.tipo === 'conta' && <Receipt className="h-5 w-5 text-sky-600" />}
+                </div>
+                <span className={cx('text-xs font-bold uppercase tracking-wide', { livre: 'text-stone-400', ocupada: 'text-stone-500', pronto: 'text-emerald-700', conta: 'text-sky-700', chamando: 'text-marca-escura' }[st.tipo])}>
+                  {st.rotulo}
+                </span>
+                {s && (
+                  <div className="mt-auto pt-2">
+                    <p className="font-bold text-stone-900">{reais(s.total)}</p>
+                    <p className="flex items-center gap-1 text-xs text-stone-500">
+                      <Clock className="h-3 w-3" />
+                      {tempoDesde(s.abertaEm, agora)} · {plural(itens, 'item', 'itens')}
+                    </p>
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {mesaAberta && (
+        <DetalheMesa
+          mesa={mesaAberta}
+          caixaAberto={r.aberto}
+          aoFechar={() => setAberta(null)}
+          aoFecharConta={() => setAberta(null)}
+        />
+      )}
+    </>
+  );
+}
+
+function Resumo({ rotulo, valor, detalhe }: { rotulo: string; valor: string; detalhe: string }) {
+  return (
+    <div className="cartao p-4">
+      <p className="text-sm text-stone-500">{rotulo}</p>
+      <p className="mt-1 text-2xl font-extrabold tracking-tight">{valor}</p>
+      <p className="mt-0.5 text-xs text-stone-500">{detalhe}</p>
+    </div>
+  );
+}
+
+function DetalheMesa({
+  mesa,
+  caixaAberto,
+  aoFechar,
+  aoFecharConta,
+}: {
+  mesa: MesaGestao;
+  caixaAberto: boolean;
+  aoFechar: () => void;
+  aoFecharConta: (s: Sessao) => void;
+}) {
+  const { avisar } = useAvisos();
+  const [modoFechar, setModoFechar] = useState(false);
+  const s = mesa.sessao;
+
+  const atender = async () => {
+    try {
+      await gestao.post(`/mesas/${mesa.numero}/atender`);
+    } catch (e) {
+      avisar(mensagemDe(e), 'erro');
+    }
+  };
+
+  const fechar = async (dados: DadosFechamento) => {
+    try {
+      const resumo = await gestao.post<Sessao>(`/mesas/${mesa.numero}/fechar`, dados);
+      avisar(...avisoDoFechamento(mesa.numero, resumo));
+      aoFecharConta(resumo);
+    } catch (e) {
+      avisar(mensagemDe(e), 'erro');
+    }
+  };
+
+  if (modoFechar && s) {
+    return <JanelaFechamento titulo={`Fechar conta · Mesa ${mesa.numero}`} sessao={s} aoFechar={() => setModoFechar(false)} aoConfirmar={fechar} />;
+  }
+
+  return (
+    <Janela
+      aberta
+      aoFechar={aoFechar}
+      titulo={`Mesa ${mesa.numero}`}
+      largura="max-w-2xl"
+      rodape={
+        s && (
+          <div className="flex flex-wrap gap-2">
+            {s.garcomChamadoEm && (
+              <Botao variante="secundario" icone={<BellRing className="h-4 w-4" />} onClick={atender}>
+                Chamado atendido
+              </Botao>
+            )}
+            {caixaAberto ? (
+              <Botao className="flex-1" variante="escuro" icone={<Receipt className="h-4 w-4" />} onClick={() => setModoFechar(true)}>
+                Fechar conta · {reais(s.total)}
+              </Botao>
+            ) : (
+              <div className="flex w-full flex-col gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 sm:flex-row sm:items-center">
+                <span className="flex-1">O caixa está fechado. Abra o caixa no Dashboard para fechar a conta desta mesa.</span>
+                <Link to="../dashboard">
+                  <Botao tamanho="p" icone={<LayoutDashboard className="h-4 w-4" />}>
+                    Ir ao Dashboard
+                  </Botao>
+                </Link>
+              </div>
+            )}
+          </div>
+        )
+      }
+    >
+      {!s ? (
+        <Vazio titulo="Mesa livre">Quando um cliente fizer o primeiro pedido pelo QR Code, a comanda abre aqui.</Vazio>
+      ) : (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            <Selo>Aberta {tempoDesde(s.abertaEm)}</Selo>
+            {s.garcomChamadoEm && <Selo cor="marca">🙋 Chamando {tempoDesde(s.garcomChamadoEm)}</Selo>}
+            {s.status === 'fechamento_solicitado' && <Selo cor="azul">🧾 Pediu a conta {tempoDesde(s.fechamentoSolicitadoEm)}</Selo>}
+          </div>
+          {!s.pedidos.length && <Aviso>Nenhum pedido ainda — a mesa chamou o empregado.</Aviso>}
+          <div className="space-y-3">
+            {[...s.pedidos].reverse().map((p) => (
+              <CartaoPedido key={p.id} pedido={p} mostrarMesa={false} compacto />
+            ))}
+          </div>
+          <dl className="space-y-1 rounded-xl bg-stone-50 px-4 py-3 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-stone-500">Subtotal</dt>
+              <dd>{reais(s.subtotal)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-stone-500">Serviço ({s.taxaServicoPercentual}%)</dt>
+              <dd>{reais(s.taxaServico)}</dd>
+            </div>
+            <div className="flex justify-between text-base font-bold">
+              <dt>Total</dt>
+              <dd>{reais(s.total)}</dd>
+            </div>
+          </dl>
+        </div>
+      )}
+    </Janela>
+  );
+}
