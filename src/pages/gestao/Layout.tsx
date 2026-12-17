@@ -24,7 +24,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Aviso, Botao, BotaoIcone, Carregando, cx, useAvisos } from '../../components/ui';
-import { gestao, sessao } from '../../lib/api';
+import { gestao, noServidor, sessao } from '../../lib/api';
 import { aplicarMarca } from '../../lib/marca';
 import { definirSom, liberarSom, somLigado, tocar } from '../../lib/som';
 import { useTempoReal } from '../../lib/tempoReal';
@@ -72,7 +72,7 @@ export default function LayoutGestao() {
   const sair = useCallback(
     async (chamarApi = true) => {
       if (chamarApi) {
-        await fetch('/api/auth/sair', { method: 'POST', headers: { Authorization: `Bearer ${sessao.ler() ?? ''}` } }).catch(() => {});
+        await fetch(noServidor('/api/auth/sair'), { method: 'POST', headers: { Authorization: `Bearer ${sessao.ler() ?? ''}` } }).catch(() => {});
       }
       sessao.limpar();
       navegar('/', { replace: true });

@@ -1,5 +1,34 @@
 // Cliente HTTP do backend (FastAPI em /api). Erros chegam como {"erro": "mensagem"}.
 
+/** Onde está o backend. O Komandaí usa o mesmo servidor do Cardápio Online; para testar com um backend
+ *  local, crie `.env.local` com `VITE_API_URL=http://localhost:3333` (ou vazio, para usar o proxy do Vite). */
+export const SERVIDOR = (import.meta.env.VITE_API_URL ?? 'https://cardapioonline.online').replace(/\/+$/, '');
+
+/** Caminho do servidor (ex.: "/uploads/1/x.webp") → endereço completo no backend. */
+export function noServidor(caminho: string): string {
+  return SERVIDOR && caminho.startsWith('/') ? SERVIDOR + caminho : caminho;
+}
+
+/** As fotos vêm do servidor como "/uploads/...": prefixa o endereço do backend em toda a resposta. */
+function trocarTextos<T>(v: T, troca: (s: string) => string): T {
+  if (typeof v === 'string') return troca(v) as T;
+  if (Array.isArray(v)) return v.map((x) => trocarTextos(x, troca)) as T;
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trocarTextos(x, troca)])) as T;
+  }
+  return v;
+}
+
+function comFotosDoServidor<T>(v: T): T {
+  return SERVIDOR ? trocarTextos(v, (s) => (s.startsWith('/uploads/') ? SERVIDOR + s : s)) : v;
+}
+
+/** Ao enviar, devolve as fotos ao formato do servidor ("/uploads/..."), como no Cardápio Online. */
+function semEnderecoDoServidor<T>(v: T): T {
+  const prefixo = `${SERVIDOR}/uploads/`;
+  return SERVIDOR ? trocarTextos(v, (s) => (s.startsWith(prefixo) ? s.slice(SERVIDOR.length) : s)) : v;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -58,13 +87,13 @@ async function chamar<T>(metodo: Metodo, caminho: string, { json, bruto, token }
     body = bruto;
     headers['Content-Type'] = bruto.type || 'application/octet-stream';
   } else if (json !== undefined) {
-    body = JSON.stringify(json);
+    body = JSON.stringify(semEnderecoDoServidor(json));
     headers['Content-Type'] = 'application/json';
   }
 
   let resposta: Response;
   try {
-    resposta = await fetch(`/api${caminho}`, { method: metodo, headers, body });
+    resposta = await fetch(`${SERVIDOR}/api${caminho}`, { method: metodo, headers, body });
   } catch {
     throw new ApiError(0, 'Sem conexão com o servidor. Verifique a internet e tente de novo.');
   }
@@ -76,7 +105,7 @@ async function chamar<T>(metodo: Metodo, caminho: string, { json, bruto, token }
       (resposta.status === 413 ? 'Ficheiro grande demais.' : `Erro inesperado (${resposta.status}). Tente de novo.`);
     throw new ApiError(resposta.status, mensagem);
   }
-  return dados as T;
+  return comFotosDoServidor(dados) as T;
 }
 
 function cliente(prefixo: string, token: () => string | null, aoErro?: (e: ApiError) => void) {
@@ -97,7 +126,7 @@ function cliente(prefixo: string, token: () => string | null, aoErro?: (e: ApiEr
     enviar: <T>(c: string, arquivo: Blob) => fazer<T>('POST', c, { bruto: arquivo }),
     /** Download autenticado (ex.: XML da nota). */
     async baixar(c: string, nomeArquivo: string) {
-      const r = await fetch(`/api${prefixo}${c}`, { headers: { Authorization: `Bearer ${token() ?? ''}` } });
+      const r = await fetch(`${SERVIDOR}/api${prefixo}${c}`, { headers: { Authorization: `Bearer ${token() ?? ''}` } });
       if (!r.ok) {
         const d = await r.json().catch(() => null);
         throw new ApiError(r.status, d?.erro || 'Não foi possível baixar o ficheiro.');

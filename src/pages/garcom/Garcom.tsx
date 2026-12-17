@@ -5,7 +5,7 @@ import { useAgora } from '../../components/comuns';
 import { JanelaFechamento, avisoDoFechamento } from '../../components/FechamentoConta';
 import { PainelQrMesa, linkDaMesa } from '../../components/QrMesa';
 import { Abas, Aviso, Botao, Campo, Carregando, Entrada, Janela, Selo, cx, useAvisos } from '../../components/ui';
-import { api, mensagemDe, nomeSalvo } from '../../lib/api';
+import { api, mensagemDe, noServidor, nomeSalvo } from '../../lib/api';
 import { nomeComAdicionais } from '../../lib/adicionais';
 import { reais, tempoDesde } from '../../lib/formato';
 import { aplicarMarca } from '../../lib/marca';
@@ -76,7 +76,7 @@ export default function Garcom() {
     // Manifesto do app (no iPhone, "Adicionar à Tela de Início" é o que libera as notificações).
     const link = document.createElement('link');
     link.rel = 'manifest';
-    link.href = `/api/garcom/${rid}/manifest.webmanifest${q}`;
+    link.href = noServidor(`/api/garcom/${rid}/manifest.webmanifest${q}`);
     document.head.appendChild(link);
     navigator.serviceWorker?.register('/sw-garcom.js', { scope: '/garcom/' }).catch(() => {});
     const msg = (e: MessageEvent) => e.data?.tipo === 'push' && carregar();

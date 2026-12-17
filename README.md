@@ -12,18 +12,20 @@ ficam com `pais = 'PT'` no servidor, o que define formas de pagamento (MB WAY, M
 
 ## Correr no computador
 
-Precisa do Node.js 20 ou mais recente e do backend a correr em `http://localhost:3333`.
+Precisa do Node.js 20 ou mais recente.
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173 (o Vite passa /api, /uploads e /socket.io ao backend)
+npm run dev          # http://localhost:5173
 ```
 
-Para apontar para outro backend: `API_URL=http://outro-endereco:3333 npm run dev`.
+Por omissão o front fala com o servidor em produção, **https://cardapioonline.online** (API, tempo real e
+fotos). Para testar com um backend local, crie `.env.local` com `VITE_API_URL=http://localhost:3333`.
+Cuidado: com o servidor de produção, os registos e pedidos feitos em testes são reais.
 
 ```bash
 npm run typecheck    # verifica os tipos
-npm run build        # gera dist/
+npm run build        # gera dist/ (pode ser alojado em qualquer endereço: a API é chamada por CORS)
 ```
 
 ## Publicação
