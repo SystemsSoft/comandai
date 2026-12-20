@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ImagemProduto, useAgora } from '../../components/comuns';
 import { AreaTexto, Aviso, Botao, Carregando, Entrada, Janela, cx, useAvisos } from '../../components/ui';
 import { adicionaisEscolhidos, mesmosAdicionais, precoComAdicionais, textoAdicionais } from '../../lib/adicionais';
-import { api, apiCliente, mensagemDe } from '../../lib/api';
+import { api, mensagemDe } from '../../lib/api';
 import { centavosDoTexto, reais, telefone, tempoDesde } from '../../lib/formato';
 import { distanciaM, enderecoDaPosicao, km, kmFaixa, obterPosicao, posicaoDoEndereco } from '../../lib/geo';
 import { aplicarMarca } from '../../lib/marca';
@@ -300,9 +300,8 @@ function Finalizar({
     setEnviando(true);
     try {
       guardar('entrega:dados', d);
-      const r = await apiCliente.post<{ codigo: string }>(`/entrega/${rid}/pedidos`, {
+      const r = await api.post<{ codigo: string }>(`/entrega/${rid}/pedidos`, {
         ...d,
-        canal: 'link',
         latitude: temLocal ? d.latitude : null,
         longitude: temLocal ? d.longitude : null,
         formaPagamento: forma,

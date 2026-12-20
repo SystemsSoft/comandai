@@ -386,10 +386,6 @@ export type StatusEntrega = 'recebido' | 'preparando' | 'saiu' | 'entregue' | 'c
 export interface Entrega {
   id: number;
   codigo: string;
-  /** 'meucardapio' quando veio da vitrine. */
-  canal?: 'link' | 'meucardapio';
-  /** Só no acompanhamento do cliente. */
-  avaliacao?: { nota: number; comentario: string } | null;
   clienteNome: string;
   telefone: string;
   endereco: string;
@@ -425,60 +421,4 @@ export interface ConfigEntregas {
   modoTaxa: 'fixa' | 'distancia';
   faixas: FaixaEntrega[];
   origem: { latitude: number; longitude: number } | null;
-}
-
-/** Um dia do horário de funcionamento; null = fechado. */
-export type HorarioDia = { abre: string; fecha: string } | null;
-
-/** Restaurante como aparece na vitrine pública do Meu Cardápio. */
-export interface RestauranteVitrine {
-  id: number;
-  nome: string;
-  endereco: string;
-  marca: RestaurantePublico['marca'];
-  tipoCozinha: string;
-  horarios: HorarioDia[];
-  avaliacao: ResumoAvaliacoes;
-  aberto: boolean;
-  /** "Aberto até 23:00" ou "Abre amanhã às 18:00". */
-  texto: string;
-  origem: { latitude: number; longitude: number } | null;
-  modoTaxa: 'fixa' | 'distancia';
-  taxaEntrega: number;
-  faixas: FaixaEntrega[];
-}
-
-/** Participação do restaurante no Meu Cardápio (vitrine pública de delivery). */
-export interface ConfigVitrine {
-  participa: boolean;
-  tipoCozinha: string;
-  /** 7 posições, de domingo a sábado. */
-  horarios: HorarioDia[];
-  tipos: string[];
-  origem: { latitude: number; longitude: number } | null;
-  pendencias: string[];
-  visivel: boolean;
-  funcionamento: { aberto: boolean; texto: string };
-}
-
-export interface ResumoAvaliacoes {
-  total: number;
-  /** 1 a 5; null sem avaliações. */
-  media: number | null;
-}
-
-export interface EnderecoSalvo {
-  id: number;
-  apelido: string;
-  endereco: string;
-  complemento: string;
-  bairro: string;
-  referencia: string;
-  latitude: number | null;
-  longitude: number | null;
-}
-
-export interface ContaCliente {
-  cliente: { id: number; nome: string; telefone: string };
-  enderecos: EnderecoSalvo[];
 }
