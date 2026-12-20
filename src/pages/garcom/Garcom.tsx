@@ -1,4 +1,4 @@
-import { Bell, BellOff, BellRing, CheckCheck, NotebookPen, QrCode as QrCodeIcon, Receipt, Settings, UtensilsCrossed } from 'lucide-react';
+import { Bell, BellOff, BellRing, CheckCheck, Mic, NotebookPen, QrCode as QrCodeIcon, Receipt, Settings, UtensilsCrossed } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useAgora } from '../../components/comuns';
@@ -12,6 +12,7 @@ import { aplicarMarca } from '../../lib/marca';
 import { liberarSom, tocar } from '../../lib/som';
 import { useTempoReal } from '../../lib/tempoReal';
 import type { Marca, MesaGestao, Pedido, Sessao } from '../../lib/tipos';
+import ComandaVoz from './ComandaVoz';
 import MesaGarcom from './MesaGarcom';
 import PedidoGarcom from './PedidoGarcom';
 
@@ -59,6 +60,8 @@ export default function Garcom() {
   const [escolherMesa, setEscolherMesa] = useState<'qr' | 'pedido' | null>(null);
   const [qrMesa, setQrMesa] = useState<number | null>(null);
   const [pedidoMesa, setPedidoMesa] = useState<number | null>(null);
+  // Comanda por voz aberta: null = fechada; { mesa: null } = mesa ainda por dizer.
+  const [voz, setVoz] = useState<{ mesa: number | null } | null>(null);
 
   const carregar = useCallback(async () => {
     try {
@@ -122,6 +125,20 @@ export default function Garcom() {
       </div>
     );
   if (!estado) return <Carregando tela />;
+  if (voz)
+    return (
+      <ComandaVoz
+        rid={rid}
+        q={q}
+        mesas={estado.mesas.map((m) => m.numero)}
+        mesaInicial={voz.mesa}
+        aoSair={() => setVoz(null)}
+        aoEnviar={() => {
+          setVoz(null);
+          carregar();
+        }}
+      />
+    );
   if (pedidoMesa != null)
     return (
       <PedidoGarcom
@@ -349,9 +366,14 @@ export default function Garcom() {
 
       {/* Atalho: lançar um pedido para qualquer mesa. */}
       <div className="pb-seguro fixed inset-x-0 bottom-4 z-30 mx-auto max-w-2xl px-4">
-        <Botao largo tamanho="g" icone={<NotebookPen className="h-5 w-5" />} className="shadow-flutuante shadow-marca/40" onClick={() => setEscolherMesa('pedido')}>
-          Novo pedido
-        </Botao>
+        <div className="flex gap-2">
+          <Botao tamanho="g" icone={<Mic className="h-5 w-5" />} className="min-w-0 flex-1 shadow-flutuante shadow-marca/40" onClick={() => setVoz({ mesa: null })}>
+            Pedido por voz
+          </Botao>
+          <Botao tamanho="g" variante="secundario" icone={<NotebookPen className="h-5 w-5" />} className="shrink-0 shadow-flutuante" onClick={() => setEscolherMesa('pedido')}>
+            Menu
+          </Botao>
+        </div>
       </div>
 
       {telaMesa != null && mesas.some((m) => m.numero === telaMesa) && (
@@ -362,6 +384,7 @@ export default function Garcom() {
           recarregar={carregar}
           aoSair={() => setTelaMesa(null)}
           aoFazerPedido={() => setPedidoMesa(telaMesa)}
+          aoPedidoVoz={() => setVoz({ mesa: telaMesa })}
           aoMostrarQr={() => setQrMesa(telaMesa)}
           aoFecharConta={() => setFechar(mesas.find((m) => m.numero === telaMesa) ?? null)}
         />

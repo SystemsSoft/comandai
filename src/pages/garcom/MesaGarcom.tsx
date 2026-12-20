@@ -1,4 +1,4 @@
-import { ArrowLeft, BellRing, Check, ChevronDown, NotebookPen, QrCode as QrCodeIcon, Receipt } from 'lucide-react';
+import { ArrowLeft, BellRing, Check, ChevronDown, Mic, NotebookPen, QrCode as QrCodeIcon, Receipt } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useAgora } from '../../components/comuns';
 import { Aviso, Botao, Selo, cx, useAvisos } from '../../components/ui';
@@ -20,6 +20,7 @@ export default function MesaGarcom({
   recarregar,
   aoSair,
   aoFazerPedido,
+  aoPedidoVoz,
   aoMostrarQr,
   aoFecharConta,
 }: {
@@ -29,6 +30,7 @@ export default function MesaGarcom({
   recarregar: () => Promise<void>;
   aoSair: () => void;
   aoFazerPedido: () => void;
+  aoPedidoVoz: () => void;
   aoMostrarQr: () => void;
   aoFecharConta: () => void;
 }) {
@@ -217,6 +219,14 @@ export default function MesaGarcom({
           <Botao tamanho="g" className="min-w-0 flex-1" icone={<NotebookPen className="h-5 w-5" />} onClick={aoFazerPedido}>
             Fazer pedido
           </Botao>
+          <button
+            type="button"
+            onClick={aoPedidoVoz}
+            aria-label="Pedido por voz"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-marca-clara text-marca shadow-sm transition active:scale-[.98]"
+          >
+            <Mic className="h-5 w-5" />
+          </button>
           <button
             type="button"
             onClick={aoMostrarQr}
